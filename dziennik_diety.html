@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dziennik Diety">
+<meta name="theme-color" content="#1a1a2e">
+<title>Dziennik Diety</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f1a;
+  --bg2: #1a1a2e;
+  --bg3: #22223a;
+  --bg4: #2a2a45;
+  --accent: #7c6af7;
+  --accent2: #a594f9;
+  --accent3: #c4b5fd;
+  --green: #4ade80;
+  --green2: #166534;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --text: #f1f0ff;
+  --text2: #a09dc4;
+  --text3: #6b6890;
+  --border: rgba(124,106,247,0.15);
+  --border2: rgba(124,106,247,0.3);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: -webkit-fill-available;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--bg);
+}
+
+/* HEADER */
+.header {
+  padding: calc(var(--safe-top) + 16px) 20px 12px;
+  background: var(--bg2);
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.app-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  background: linear-gradient(135deg, var(--accent3), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg3);
+  border-radius: 20px;
+  padding: 5px 10px;
+  border: 0.5px solid var(--border);
+}
+.date-btn {
+  background: none;
+  border: none;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 2px;
+  line-height: 1;
+}
+.date-label {
+  font-size: 12px;
+  color: var(--text2);
+  font-weight: 500;
+  min-width: 52px;
+  text-align: center;
+}
+
+/* TABS */
+.tabs {
+  display: flex;
+  background: var(--bg2);
+  border-bottom: 0.5px solid var(--border);
+  flex-shrink: 0;
+}
+.tab {
+  flex: 1;
+  padding: 10px 0 8px;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text3);
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+.tab svg { width: 18px; height: 18px; }
+.tab.active { color: var(--accent3); border-bottom-color: var(--accent); }
+
+/* SCROLL CONTENT */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px calc(var(--safe-bottom) + 14px);
+}
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border-radius: 16px;
+  border: 0.5px solid var(--border);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+/* SUMMARY */
+.summary-card {
+  background: linear-gradient(135deg, #1e1b4b 0%, var(--bg2) 100%);
+  border-radius: 16px;
+  border: 0.5px solid var(--border2);
+  margin-bottom: 10px;
+  padding: 16px;
+}
+.summary-main {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.summary-kcal-big {
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1;
+}
+.summary-kcal-unit { font-size: 14px; color: var(--text2); font-weight: 400; }
+.summary-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
+.goal-display { text-align: right; }
+.goal-display .val { font-size: 18px; font-weight: 500; color: var(--accent3); }
+.deficit-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+.deficit-badge.good { background: rgba(74,222,128,.12); color: var(--green); border: 0.5px solid rgba(74,222,128,.25); }
+.deficit-badge.bad { background: rgba(248,113,113,.12); color: var(--red); border: 0.5px solid rgba(248,113,113,.25); }
+.kcal-bar-track { height: 6px; background: var(--bg4); border-radius: 10px; overflow: hidden; }
+.kcal-bar-fill { height: 100%; border-radius: 10px; transition: width .4s ease; }
+.bar-good { background: linear-gradient(90deg, var(--accent), var(--green)); }
+.bar-bad { background: linear-gradient(90deg, var(--amber), var(--red)); }
+.goal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--border);
+}
+.goal-row label { font-size: 12px; color: var(--text3); white-space: nowrap; }
+.goal-input {
+  width: 80px;
+  background: var(--bg3);
+  border: 0.5px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  padding: 5px 8px;
+  text-align: center;
+}
+.goal-input:focus { outline: none; border-color: var(--accent); }
+
+/* MEAL CARD */
+.meal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  cursor: pointer;
+}
+.meal-left { display: flex; align-items: center; gap: 10px; }
+.meal-icon {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+.meal-name { font-size: 14px; font-weight: 500; }
+.meal-kcal-sum { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.meal-chevron { color: var(--text3); font-size: 14px; transition: transform .2s; }
+.meal-chevron.open { transform: rotate(180deg); }
+
+.meal-body { border-top: 0.5px solid var(--border); padding: 0 14px 12px; }
+.food-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 0.5px solid rgba(255,255,255,.04);
+}
+.food-item:last-of-type { border-bottom: none; }
+.food-name { font-size: 13px; color: var(--text); }
+.food-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.food-kcal { font-size: 13px; font-weight: 500; color: var(--accent2); }
+.del-btn {
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; padding: 4px 6px; font-size: 16px; margin-left: 6px;
+  border-radius: 6px; transition: background .15s;
+}
+.del-btn:active { background: rgba(248,113,113,.15); color: var(--red); }
+
+.add-section { margin-top: 8px; }
+.add-row { display: flex; gap: 6px; margin-bottom: 6px; }
+.food-inp {
+  flex: 1; min-width: 0;
+  background: var(--bg3);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: inherit;
+  padding: 8px 10px;
+}
+.food-inp::placeholder { color: var(--text3); }
+.food-inp:focus { outline: none; border-color: var(--accent); }
+.kcal-inp { width: 72px; flex: none; }
+.note-inp { font-size: 12px; }
+.add-btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s;
+}
+.add-btn:active { background: var(--accent2); }
+
+/* TASKS */
+.task-card {
+  background: var(--bg2);
+  border-radius: 16px;
+  border: 0.5px solid var(--border);
+  padding: 14px;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  -webkit-user-select: none;
+}
+.task-card.done { border-color: rgba(74,222,128,.4); background: rgba(74,222,128,.05); }
+.task-check {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 14px; transition: all .2s;
+}
+.task-card.done .task-check { background: var(--green); border-color: var(--green); color: #052e16; }
+.task-info { flex: 1; }
+.task-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.task-desc { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.task-pts {
+  font-size: 11px; font-weight: 600;
+  background: rgba(124,106,247,.15);
+  color: var(--accent3);
+  padding: 4px 9px; border-radius: 20px;
+  white-space: nowrap;
+}
+.task-card.done .task-pts { background: rgba(74,222,128,.15); color: var(--green); }
+
+/* SCORE */
+.score-hero {
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+  border-radius: 16px;
+  border: 0.5px solid var(--border2);
+  padding: 20px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+.score-num { font-size: 52px; font-weight: 600; color: var(--accent3); line-height: 1; }
+.score-max { font-size: 16px; color: var(--text3); }
+.score-grade { font-size: 16px; font-weight: 500; margin-top: 6px; }
+.score-stars { font-size: 24px; margin: 8px 0 4px; letter-spacing: 2px; }
+.score-bar-track { height: 8px; background: var(--bg4); border-radius: 10px; overflow: hidden; margin-top: 14px; }
+.score-bar-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent), var(--accent3)); transition: width .5s ease; }
+
+.week-card {
+  background: var(--bg2);
+  border-radius: 16px;
+  border: 0.5px solid var(--border);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.week-title { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 12px; }
+.week-bars { display: flex; gap: 5px; align-items: flex-end; height: 64px; }
+.week-col { display: flex; flex-direction: column; align-items: center; gap: 3px; flex: 1; }
+.week-val { font-size: 9px; color: var(--text3); }
+.week-bar { width: 100%; min-height: 3px; border-radius: 4px; transition: height .4s; }
+.week-day { font-size: 9px; color: var(--text3); }
+.week-total { margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.week-total span:first-child { font-size: 12px; color: var(--text3); }
+.week-total span:last-child { font-size: 14px; font-weight: 500; color: var(--accent3); }
+
+.legend-card {
+  background: var(--bg2);
+  border-radius: 16px;
+  border: 0.5px solid var(--border);
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.legend-title { font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 10px; }
+.legend-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 0.5px solid rgba(255,255,255,.04); font-size: 12px; }
+.legend-row:last-child { border-bottom: none; }
+.legend-grade { line-height: 1.7; font-size: 12px; color: var(--text3); margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-row">
+      <span class="app-title">Dziennik</span>
+      <div class="date-nav">
+        <button class="date-btn" onclick="changeDay(-1)">&#8249;</button>
+        <span class="date-label" id="dateLabel">Dziś</span>
+        <button class="date-btn" onclick="changeDay(1)">&#8250;</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('food',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+      Posiłki
+    </button>
+    <button class="tab" onclick="switchTab('tasks',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Zadania
+    </button>
+    <button class="tab" onclick="switchTab('score',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 21h8M12 17v4M7 4h10l1 7a6 6 0 01-12 0L7 4z"/><path d="M7 4H4l1 4a3 3 0 003 3"/><path d="M17 4h3l-1 4a3 3 0 01-3 3"/></svg>
+      Wyniki
+    </button>
+  </div>
+  <div class="content" id="mainContent"></div>
+</div>
+
+<script>
+const MEALS = [
+  {id:'breakfast', name:'Śniadanie',        icon:'🌅', bg:'rgba(251,191,36,.12)'},
+  {id:'second',    name:'Drugie śniadanie', icon:'🍎', bg:'rgba(74,222,128,.10)'},
+  {id:'lunch',     name:'Obiad',             icon:'🍽️', bg:'rgba(96,165,250,.10)'},
+  {id:'tea',       name:'Podwieczorek',      icon:'☕', bg:'rgba(248,113,113,.10)'},
+  {id:'dinner',    name:'Kolacja',           icon:'🌙', bg:'rgba(167,139,250,.12)'},
+];
+const TASKS = [
+  {id:'water',   name:'Litr wody',        desc:'Wypiłeś co najmniej 1 l wody?',     icon:'💧', pts:15},
+  {id:'steps',   name:'10 000 kroków',    desc:'Zrealizowałeś dzienny cel kroków?', icon:'🚶', pts:25},
+  {id:'workout', name:'Trening',          desc:'Wykonałeś trening dzisiaj?',        icon:'🏋️', pts:30},
+  {id:'deficit', name:'Trzymanie deficytu', desc:'Jesteś w deficycie kalorycznym?', icon:'🔥', pts:30},
+];
+const MAX_PTS = TASKS.reduce((s,t)=>s+t.pts,0);
+const DAY_NAMES = ['Ndz','Pon','Wt','Śr','Czw','Pt','Sob'];
+
+let currentDay = 0;
+let allData = {};
+let openMeals = {};
+
+try { allData = JSON.parse(localStorage.getItem('dziennik_v1') || '{}'); } catch(e) {}
+function save() { try { localStorage.setItem('dziennik_v1', JSON.stringify(allData)); } catch(e) {} }
+
+function getKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + (currentDay + (offset||0)));
+  return d.toISOString().split('T')[0];
+}
+function getDay(key) {
+  if(!allData[key]) allData[key] = {meals:{}, tasks:{}, goal:2000};
+  return allData[key];
+}
+
+function changeDay(dir) {
+  if(currentDay + dir > 0) return;
+  currentDay += dir;
+  renderAll();
+}
+
+function updateDate() {
+  const lbl = currentDay===0 ? 'Dziś' : currentDay===-1 ? 'Wczoraj' : (() => {
+    const d = new Date(); d.setDate(d.getDate()+currentDay);
+    return d.toLocaleDateString('pl-PL',{day:'numeric',month:'short'});
+  })();
+  document.getElementById('dateLabel').textContent = lbl;
+}
+
+function totalKcal(key) {
+  const data = getDay(key);
+  return MEALS.reduce((s,m) => s + (data.meals[m.id]||[]).reduce((ss,i)=>ss+(Number(i.kcal)||0),0), 0);
+}
+
+function calcPts(data) {
+  return TASKS.reduce((s,t) => s+(data.tasks[t.id]?t.pts:0), 0);
+}
+
+function calcGrade(pts) {
+  const p = pts/MAX_PTS;
+  if(p===1)   return {label:'Mistrz dnia!',   stars:'🏆🌟🌟', color:'#4ade80'};
+  if(p>=0.75) return {label:'Świetnie!',       stars:'⭐⭐⭐', color:'#a594f9'};
+  if(p>=0.5)  return {label:'Dobry wynik',     stars:'⭐⭐',   color:'#60a5fa'};
+  if(p>=0.25) return {label:'Zacznij od czegoś!', stars:'⭐', color:'#fbbf24'};
+  return              {label:'Czas działać!',  stars:'💪',     color:'#f87171'};
+}
+
+let activeTab = 'food';
+function switchTab(tab, el) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderAll() {
+  updateDate();
+  if(activeTab==='food') renderFood();
+  else if(activeTab==='tasks') renderTasks();
+  else renderScore();
+}
+
+function renderFood() {
+  const key = getKey();
+  const data = getDay(key);
+  const total = totalKcal(key);
+  const goal = data.goal || 2000;
+  const diff = goal - total;
+  const pct = Math.min(100, Math.round(total/goal*100));
+  const good = total <= goal;
+
+  let h = `<div class="summary-card">
+    <div class="summary-main">
+      <div>
+        <div class="summary-label">Spożyto dziś</div>
+        <div class="summary-kcal-big">${total}<span class="summary-kcal-unit"> kcal</span></div>
+      </div>
+      <div class="goal-display">
+        <div class="summary-label">Cel</div>
+        <div class="val">${goal} kcal</div>
+      </div>
+    </div>
+    <div class="deficit-badge ${good?'good':'bad'}">
+      ${good?'✓ Deficyt: '+diff+' kcal':'⚠ Nadwyżka: '+Math.abs(diff)+' kcal'}
+    </div>
+    <div class="kcal-bar-track"><div class="kcal-bar-fill ${good?'bar-good':'bar-bad'}" style="width:${pct}%"></div></div>
+    <div class="goal-row">
+      <label>Cel kaloryczny:</label>
+      <input class="goal-input" type="number" id="goalInp" value="${goal}" min="500" max="9999" onchange="setGoal(this.value)">
+      <span style="font-size:12px;color:var(--text3)">kcal</span>
+    </div>
+  </div>`;
+
+  MEALS.forEach(m => {
+    const items = data.meals[m.id] || [];
+    const mkcal = items.reduce((s,i)=>s+(Number(i.kcal)||0),0);
+    const isOpen = openMeals[m.id] !== false;
+    h += `<div class="card">
+      <div class="meal-header" onclick="toggleMeal('${m.id}')">
+        <div class="meal-left">
+          <div class="meal-icon" style="background:${m.bg}">${m.icon}</div>
+          <div>
+            <div class="meal-name">${m.name}</div>
+            <div class="meal-kcal-sum">${mkcal} kcal · ${items.length} poz.</div>
+          </div>
+        </div>
+        <span class="meal-chevron${isOpen?' open':''}">▾</span>
+      </div>
+      <div class="meal-body" id="mb-${m.id}" style="${isOpen?'':'display:none'}">
+        ${items.map((it,i)=>`<div class="food-item">
+          <div>
+            <div class="food-name">${esc(it.name)}</div>
+            ${it.note?`<div class="food-meta">${esc(it.note)}</div>`:''}
+          </div>
+          <div style="display:flex;align-items:center">
+            <span class="food-kcal">${it.kcal} kcal</span>
+            <button class="del-btn" onclick="delFood('${m.id}',${i})">✕</button>
+          </div>
+        </div>`).join('')}
+        <div class="add-section">
+          <div class="add-row">
+            <input class="food-inp" type="text" placeholder="Nazwa produktu" id="fn-${m.id}">
+            <input class="food-inp kcal-inp" type="number" placeholder="kcal" id="fk-${m.id}">
+            <button class="add-btn" onclick="addFood('${m.id}')">+</button>
+          </div>
+          <div class="add-row">
+            <input class="food-inp note-inp" type="text" placeholder="Skład / notatka (opcjonalnie)" id="fd-${m.id}">
+          </div>
+        </div>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('mainContent').innerHTML = h;
+}
+
+function toggleMeal(mid) {
+  openMeals[mid] = openMeals[mid] === false ? true : false;
+  const el = document.getElementById('mb-'+mid);
+  const ch = document.querySelector(`[onclick="toggleMeal('${mid}')"] .meal-chevron`);
+  if(el) el.style.display = openMeals[mid]===false ? 'none' : '';
+  if(ch) { if(openMeals[mid]===false) ch.classList.remove('open'); else ch.classList.add('open'); }
+}
+
+function setGoal(v) {
+  const key = getKey();
+  const data = getDay(key);
+  data.goal = Math.max(500, Math.min(9999, parseInt(v)||2000));
+  save();
+  renderFood();
+}
+
+function addFood(mid) {
+  const key = getKey();
+  const data = getDay(key);
+  const fn = document.getElementById('fn-'+mid);
+  const fk = document.getElementById('fk-'+mid);
+  const fd = document.getElementById('fd-'+mid);
+  const name = fn.value.trim();
+  const kcal = parseInt(fk.value);
+  if(!name || !kcal) return;
+  if(!data.meals[mid]) data.meals[mid] = [];
+  data.meals[mid].push({name, kcal, note: fd.value.trim()});
+  save();
+  autoDeficit(key, data);
+  fn.value=''; fk.value=''; fd.value='';
+  renderFood();
+}
+
+function delFood(mid, idx) {
+  const key = getKey();
+  const data = getDay(key);
+  if(data.meals[mid]) data.meals[mid].splice(idx,1);
+  save();
+  autoDeficit(key, data);
+  renderFood();
+}
+
+function autoDeficit(key, data) {
+  const tot = totalKcal(key);
+  const goal = data.goal || 2000;
+  if(tot > 0 && tot < goal) data.tasks['deficit'] = true;
+  else if(tot >= goal) data.tasks['deficit'] = false;
+}
+
+function renderTasks() {
+  const key = getKey();
+  const data = getDay(key);
+  const pts = calcPts(data);
+  const grade = calcGrade(pts);
+  const pct = Math.round(pts/MAX_PTS*100);
+
+  let h = `<div class="score-hero" style="text-align:left;padding:14px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Punkty dziś</div>
+        <div style="font-size:28px;font-weight:600;color:var(--accent3)">${pts}<span style="font-size:14px;color:var(--text3);font-weight:400"> / ${MAX_PTS}</span></div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:22px">${grade.stars}</div>
+        <div style="font-size:12px;font-weight:500;color:${grade.color}">${grade.label}</div>
+      </div>
+    </div>
+    <div class="score-bar-track" style="margin-top:10px"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+  </div>`;
+
+  TASKS.forEach(t => {
+    const done = !!data.tasks[t.id];
+    h += `<div class="task-card${done?' done':''}" onclick="toggleTask('${t.id}')">
+      <div class="task-check">${done?'✓':''}</div>
+      <div class="task-info">
+        <div class="task-name">${t.icon} ${t.name}</div>
+        <div class="task-desc">${t.desc}</div>
+      </div>
+      <div class="task-pts">${done?'+'+t.pts+' ✓':'+'+t.pts} pkt</div>
+    </div>`;
+  });
+
+  document.getElementById('mainContent').innerHTML = h;
+}
+
+function toggleTask(tid) {
+  const key = getKey();
+  const data = getDay(key);
+  data.tasks[tid] = !data.tasks[tid];
+  save();
+  renderTasks();
+}
+
+function renderScore() {
+  const todayKey = getKey();
+  const todayData = getDay(todayKey);
+  const pts = calcPts(todayData);
+  const grade = calcGrade(pts);
+  const pct = Math.round(pts/MAX_PTS*100);
+
+  const keys = [];
+  for(let i=6;i>=0;i--) {
+    const d = new Date(); d.setDate(d.getDate()-i);
+    keys.push(d.toISOString().split('T')[0]);
+  }
+  const weekPts = keys.reduce((s,k)=>s+calcPts(getDay(k)),0);
+
+  let barHtml = keys.map((k,i) => {
+    const p = calcPts(getDay(k));
+    const h = MAX_PTS>0 ? Math.round(p/MAX_PTS*50) : 0;
+    const isToday = k===todayKey;
+    const d = new Date(k);
+    return `<div class="week-col">
+      <div class="week-val">${p>0?p:''}</div>
+      <div class="week-bar" style="height:${h}px;background:${isToday?'var(--accent)':'var(--bg4)'}"></div>
+      <div class="week-day">${DAY_NAMES[d.getDay()]}</div>
+    </div>`;
+  }).join('');
+
+  let h = `<div class="score-hero">
+    <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Wynik dnia</div>
+    <div class="score-num">${pts}<span class="score-max"> / ${MAX_PTS}</span></div>
+    <div class="score-stars">${grade.stars}</div>
+    <div class="score-grade" style="color:${grade.color}">${grade.label}</div>
+    <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+  </div>
+
+  <div class="week-card">
+    <div class="week-title">Ostatnie 7 dni</div>
+    <div class="week-bars">${barHtml}</div>
+    <div class="week-total">
+      <span>Suma tygodnia</span>
+      <span>${weekPts} / ${MAX_PTS*7} pkt</span>
+    </div>
+  </div>
+
+  <div class="legend-card">
+    <div class="legend-title">System punktacji</div>
+    ${TASKS.map(t=>`<div class="legend-row"><span style="color:var(--text2)">${t.icon} ${t.name}</span><span style="color:var(--accent2);font-weight:500">+${t.pts} pkt</span></div>`).join('')}
+    <div class="legend-grade">
+      💪 1–24% → Czas działać!<br>
+      ⭐ 25–49% → Zacznij od czegoś!<br>
+      ⭐⭐ 50–74% → Dobry wynik<br>
+      ⭐⭐⭐ 75–99% → Świetnie!<br>
+      🏆 100% → Mistrz dnia!
+    </div>
+  </div>`;
+
+  document.getElementById('mainContent').innerHTML = h;
+}
+
+renderAll();
+</script>
+</body>
+</html>
